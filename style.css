@@ -1,0 +1,259 @@
+/* Charity: water Brand Colors & Fonts
+
+Primary Colors:
+- Yellow:     #FFC907
+- Blue:       #2E9DF7
+
+Secondary Colors:
+- Light Blue: #8BD1CB
+- Green:      #4FCB53
+- Orange:     #FF902A
+- Red:        #F5402C
+- Dark Green: #159A48
+- Pink:       #F16061
+
+Fonts:
+- Proxima Nova
+- Avenir
+
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Avenir, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 30px;
+  background: linear-gradient(180deg, #e8f6ff 0%, #fdfdfd 45%, #f7fbff 100%);
+  color: #1b1f23;
+}
+
+.container {
+  max-width: 750px;
+  margin: 50px auto;
+  background-color: #fff;
+  padding: 40px;
+  border-radius: 10px;
+  border-top: 10px solid #FFC907;
+  box-shadow: 0 8px 28px rgba(46, 157, 247, 0.2);
+}
+
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: min(260px, 70%);
+  height: auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #0b61a8;
+}
+
+.game-instructions {
+  font-size: 18px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 30px;
+  background-color: #eef8ff;
+  padding: 15px 0;
+  border-radius: 8px;
+  border: 2px solid #d4ebff;
+}
+
+.stats p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+}
+
+.achievement {
+  min-height: 36px;
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0b61a8;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 0 auto;
+  max-width: 500px;
+}
+
+.grid-cell {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dff0ff 55%, #c2e3ff 100%);
+  border-radius: 8px;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #c9e8ff;
+}
+
+.water-drop {
+  width: 28px;
+  height: 38px;
+  background: linear-gradient(180deg, #8bd1cb 0%, #2e9df7 100%);
+  border-radius: 55% 55% 65% 65%;
+  transform: rotate(45deg);
+  opacity: 0.8;
+  box-shadow: 0 4px 10px rgba(46, 157, 247, 0.35);
+}
+
+.water-drop::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translate(7px, 5px);
+}
+
+.water-can-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70px;
+  height: 70px;
+  /* Ensure the wrapper is properly centered */
+}
+
+.water-can {
+  width: 100%;
+  height: 100%;
+  background-image: url('img/water-can-transparent.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+  border-radius: 50%;
+  animation: popUp 0.5s cubic-bezier(0.17, 0.67, 0.34, 2);
+  transform-origin: center; /* Ensure scaling happens from the center */
+}
+
+@keyframes popUp {
+  0% {
+    transform: scale(0.5); /* Start scaling from the center */
+  }
+  100% {
+    transform: scale(1); /* End scaling at full size */
+  }
+}
+
+
+.game-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+button {
+  background-color: #2E9DF7;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-block;
+  margin: 0;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #0b61a8;
+}
+
+#reset-game {
+  background-color: #F5402C;
+}
+
+#reset-game:hover {
+  background-color: #b42d21;
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 14px;
+  }
+
+  .container {
+    margin: 14px auto;
+    padding: 22px;
+  }
+
+  .stats p {
+    font-size: 16px;
+  }
+
+  .achievement {
+    font-size: 20px;
+  }
+
+  .game-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .game-controls button {
+    width: min(260px, 100%);
+  }
+}
+
+.confetti-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0.95;
+  animation-name: confettiFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10px) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(540deg);
+    opacity: 0.7;
+  }
+}
