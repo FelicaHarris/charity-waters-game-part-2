@@ -12,10 +12,18 @@
       <img src="img/cw_logo_horizontal.png" alt="charity: water logo" class="brand-logo" />
       <h1>Water Quest</h1>
     </div>
-    <p class="game-instructions">Collect 20 items to complete the game!</p>
+    <p class="game-instructions" id="game-instructions">Collect enough items before time runs out!</p>
     <div class="stats">
       <p>Cans Collected: <span id="current-cans">0</span></p>
       <p>Time Left: <span id="timer">30</span>s</p>
+      <p>Current Mode: <span id="current-mode">Easy</span></p>
+    </div>
+    <div class="difficulty-controls">
+      <label for="difficulty-mode">Difficulty:</label>
+      <select id="difficulty-mode" aria-label="Select game difficulty">
+        <option value="easy" selected>Easy</option>
+        <option value="hard">Hard</option>
+      </select>
     </div>
     <div id="achievements" class="achievement"></div>
     <div class="game-grid"></div>
@@ -24,6 +32,12 @@
       <button id="reset-game" type="button">Reset Game</button>
     </div>
   </div>
+  <footer class="site-footer">
+    <p>
+      Support clean water projects:
+      <a href="https://www.charitywater.org/donate" target="_blank" rel="noopener noreferrer">Donate to charity: water</a>
+    </p>
+  </footer>
   <script src="script.js"></script>
 </body>
 </html>

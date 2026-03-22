@@ -1,11 +1,112 @@
 // Game configuration and state variables
-const GOAL_CANS = 25;        // Total items needed to collect
-const WIN_SCORE = 20;        // Minimum score needed to win
+const DIFFICULTY_CONFIG = {
+  easy: {
+    label: 'Easy',
+    timeLimit: 30,
+    spawnRate: 1000,
+    winScore: 20
+  },
+  hard: {
+    label: 'Hard',
+    timeLimit: 20,
+    spawnRate: 700,
+    winScore: 24
+  }
+};
+
+const SFX_VOLUME = 0.75;
+
 let currentCans = 0;         // Current number of items collected
 let gameActive = false;      // Tracks if game is currently running
 let spawnInterval;          // Holds the interval for spawning items
 let countdownInterval;      // Holds the interval for the game timer
-let timeLeft = 30;          // Seconds remaining in the current round
+let currentDifficulty = 'easy';
+let timeLeft = DIFFICULTY_CONFIG.easy.timeLimit; // Seconds remaining in the current round
+let audioContext;
+
+// Returns active settings based on selected difficulty
+function getCurrentSettings() {
+  return DIFFICULTY_CONFIG[currentDifficulty];
+}
+
+// Updates the instruction line based on selected mode
+function updateInstructions() {
+  const settings = getCurrentSettings();
+  const instructionText = `Mode: ${settings.label} — Collect ${settings.winScore} cans in ${settings.timeLimit} seconds!`;
+  document.getElementById('game-instructions').textContent = instructionText;
+}
+
+function ensureAudioContext() {
+  if (!audioContext) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      return null;
+    }
+    audioContext = new AudioCtx();
+  }
+
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
+
+  return audioContext;
+}
+
+function playTone({
+  frequency,
+  endFrequency,
+  type = 'sine',
+  startTime,
+  duration,
+  attack = 0.01,
+  startGain,
+  endGain
+}) {
+  const context = ensureAudioContext();
+  if (!context) return;
+
+  const oscillator = context.createOscillator();
+  const gainNode = context.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, startTime);
+  if (typeof endFrequency === 'number') {
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(endFrequency, 1), startTime + duration);
+  }
+
+  const adjustedStartGain = Math.max(startGain * SFX_VOLUME, 0.0001);
+  const adjustedEndGain = Math.max(endGain * SFX_VOLUME, 0.0001);
+
+  gainNode.gain.setValueAtTime(0.0001, startTime);
+  gainNode.gain.linearRampToValueAtTime(adjustedStartGain, startTime + attack);
+  gainNode.gain.exponentialRampToValueAtTime(adjustedEndGain, startTime + duration);
+
+  oscillator.connect(gainNode);
+  gainNode.connect(context.destination);
+
+  oscillator.start(startTime);
+  oscillator.stop(startTime + duration);
+}
+
+function playMissSound() {
+  const context = ensureAudioContext();
+  if (!context) return;
+
+  const now = context.currentTime;
+  playTone({ frequency: 320, endFrequency: 175, type: 'square', startTime: now, duration: 0.16, attack: 0.004, startGain: 0.22, endGain: 0.001 });
+  playTone({ frequency: 420, endFrequency: 205, type: 'triangle', startTime: now + 0.03, duration: 0.2, attack: 0.006, startGain: 0.16, endGain: 0.001 });
+  playTone({ frequency: 920, endFrequency: 690, type: 'sawtooth', startTime: now + 0.06, duration: 0.08, attack: 0.002, startGain: 0.08, endGain: 0.001 });
+}
+
+function playWinSound() {
+  const context = ensureAudioContext();
+  if (!context) return;
+
+  const now = context.currentTime;
+  playTone({ frequency: 120, endFrequency: 95, type: 'sine', startTime: now, duration: 0.1, attack: 0.002, startGain: 0.32, endGain: 0.001 });
+  playTone({ frequency: 760, endFrequency: 1020, type: 'triangle', startTime: now + 0.045, duration: 0.12, attack: 0.003, startGain: 0.16, endGain: 0.001 });
+  playTone({ frequency: 1350, endFrequency: 980, type: 'triangle', startTime: now + 0.14, duration: 0.18, attack: 0.005, startGain: 0.1, endGain: 0.001 });
+}
 
 // Removes any confetti currently shown on the page
 function clearConfetti() {
@@ -75,8 +176,10 @@ function spawnWaterCan() {
 
 // Updates the visible score and timer values
 function updateStats() {
+  const settings = getCurrentSettings();
   document.getElementById('current-cans').textContent = currentCans;
   document.getElementById('timer').textContent = timeLeft;
+  document.getElementById('current-mode').textContent = settings.label;
 }
 
 // Handles clicks on water cans using event delegation on the grid
@@ -98,6 +201,8 @@ function handleGridClick(event) {
 
 // Starts and manages the 30-second game countdown
 function startTimer() {
+  const settings = getCurrentSettings();
+
   countdownInterval = setInterval(() => {
     timeLeft -= 1;
     updateStats();
@@ -106,11 +211,13 @@ function startTimer() {
       endGame();
       const achievements = document.getElementById('achievements');
 
-      if (currentCans >= WIN_SCORE) {
-        achievements.textContent = `You win! Final Score: ${currentCans}`;
+      if (currentCans >= settings.winScore) {
+        achievements.textContent = `You win (${settings.label})! Final Score: ${currentCans}`;
+        playWinSound();
         showConfetti();
       } else {
-        achievements.textContent = `👎 Sorry, try again. Final Score: ${currentCans}`;
+        achievements.textContent = `👎 ${settings.label} mode missed target (${settings.winScore}). Final Score: ${currentCans}`;
+        playMissSound();
       }
     }
   }, 1000);
@@ -120,15 +227,22 @@ function startTimer() {
 function startGame() {
   if (gameActive) return; // Prevent starting a new game if one is already active
 
+  ensureAudioContext();
+
+  currentDifficulty = document.getElementById('difficulty-mode').value;
+  const settings = getCurrentSettings();
+
   currentCans = 0;
-  timeLeft = 30;
+  timeLeft = settings.timeLimit;
   document.getElementById('achievements').textContent = '';
+  document.getElementById('difficulty-mode').disabled = true;
   clearConfetti();
   updateStats();
+  updateInstructions();
 
   gameActive = true;
   createGrid(); // Set up the game grid
-  spawnInterval = setInterval(spawnWaterCan, 1000); // Spawn water cans every second
+  spawnInterval = setInterval(spawnWaterCan, settings.spawnRate); // Spawn water cans based on selected difficulty
   spawnWaterCan(); // Show the first can immediately
   startTimer();
 }
@@ -137,10 +251,12 @@ function startGame() {
 function resetGame() {
   endGame();
   currentCans = 0;
-  timeLeft = 30;
+  const settings = getCurrentSettings();
+  timeLeft = settings.timeLimit;
   document.getElementById('achievements').textContent = 'Game reset. Press Start Game when ready.';
   clearConfetti();
   updateStats();
+  updateInstructions();
   createGrid();
 }
 
@@ -148,6 +264,7 @@ function endGame() {
   gameActive = false; // Mark the game as inactive
   clearInterval(spawnInterval); // Stop spawning water cans
   clearInterval(countdownInterval); // Stop the game timer
+  document.getElementById('difficulty-mode').disabled = false;
 
   // Clear any remaining cans from the board
   const cells = document.querySelectorAll('.grid-cell');
@@ -159,3 +276,11 @@ document.querySelector('.game-grid').addEventListener('click', handleGridClick);
 // Set up click handler for the start button
 document.getElementById('start-game').addEventListener('click', startGame);
 document.getElementById('reset-game').addEventListener('click', resetGame);
+document.getElementById('difficulty-mode').addEventListener('change', event => {
+  currentDifficulty = event.target.value;
+  timeLeft = getCurrentSettings().timeLimit;
+  updateStats();
+  updateInstructions();
+});
+
+updateInstructions();

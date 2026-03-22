@@ -92,6 +92,29 @@ h1 {
   color: #0b61a8;
 }
 
+.difficulty-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.difficulty-controls label {
+  font-weight: 700;
+  color: #0b61a8;
+}
+
+.difficulty-controls select {
+  border: 2px solid #d4ebff;
+  background-color: #eef8ff;
+  color: #1b1f23;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 16px;
+  font-family: inherit;
+}
+
 .game-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -197,6 +220,26 @@ button:hover {
 
 #reset-game:hover {
   background-color: #b42d21;
+}
+
+.site-footer {
+  text-align: center;
+  margin: 18px auto 8px;
+  color: #063c68;
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.site-footer a {
+  color: #18578b;
+  font-weight: 700;
+}
+
+.site-footer a:hover {
+  color: #0b61a8;
 }
 
 @media (max-width: 640px) {
