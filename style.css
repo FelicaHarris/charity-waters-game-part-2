@@ -33,7 +33,7 @@ body {
 .container {
   max-width: 750px;
   margin: 50px auto;
-  background-color: #fff;
+  background-color: #28f1f1;
   padding: 40px;
   border-radius: 10px;
   border-top: 10px solid #FFC907;
@@ -199,7 +199,7 @@ h1 {
 
 button {
   background-color: #2E9DF7;
-  color: white;
+  color: rgb(255, 255, 255);
   border: none;
   padding: 12px 24px;
   font-size: 16px;

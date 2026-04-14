@@ -1,6 +1,6 @@
 # charity: water – Water Quest Game Starter
 
-In this game, users tap charity: water’s signature yellow jerry cans as fast as they can to earn points. You’ll be working from a partially built version of the game. Some functionality is already provided, and your job is to complete the rest.
+In this game, users tap charity: water’s signature yellow jerry cans as fast as they can to earn points. 
 
 ## What’s Already Done
 
@@ -34,14 +34,13 @@ Here’s what you're required to implement to bring the game to life:
   - Depending on whether the user wins or loses, randomly pick and display a message from the appropriate array  
 
 ### Visual Styling
-
+- Used CSS# for the styling
 - **Add charity: water branding**
   
   - Use the provided logo  
   - Use the [charity: water brand guidelines](https://drive.google.com/file/d/1ct4zYRIwHAtxoNQoeaVwWYPdnruSC6sr/view) to stay on-brand with colors and styling
   - Add styling rules to ensure your game layout adjusts well across different screen sizes
 
-These are the minimum requirements, but if you'd like an additional challenge go ahead and give the LevelUps a shot! For example, you could add logic to decrease the user's score if they miss a jerry can. Have fun and make the game your own!
-
-If you have any questions or need any assistance with your code, reach out to the HelpHub or attend a Drop-In Hour. You got this!!
+- For this game I used the tools that I already had and my own knowlege to make a game that was fun for myself by making it addictive and simple at the same time. I changed the style to more of my liking and also did it for a good cause because this game is for a charity thats for a good cause. I brought to life a interactive game that I proud of and I had fun doing it as well.
+- I used Java script for the coding languge.
 
